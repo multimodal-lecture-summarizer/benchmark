@@ -1,0 +1,26 @@
+{
+ "yolo11n_ft vs grounding_dino_base": {
+  "per_seed": [
+   "a_better",
+   "a_better",
+   "a_better"
+  ],
+  "majority": "a_better"
+ },
+ "rtdetr_r18_ft vs grounding_dino_base": {
+  "per_seed": [
+   "a_better",
+   "a_better",
+   "a_better"
+  ],
+  "majority": "a_better"
+ },
+ "rtdetr_r18_ft vs yolo11n_ft": {
+  "per_seed": [
+   "indistinguishable",
+   "indistinguishable",
+   "indistinguishable"
+  ],
+  "majority": "indistinguishable"
+ }
+}

@@ -280,6 +280,34 @@ candidates:
     reference_paper: "https://arxiv.org/abs/2303.05499"
     tags: [object_detection, open_vocab]
 
+  # Fine-tuned D-A sub-track (protocol lvvo-ft-261115-v1, 2026-11-17): checkpoints trained on the LVVO video-group
+  # split, 3 seeds each, selected on val. Weights live on Drive (DetTrack/lvvo-ft-261115-v1), hashes in the test manifest.
+  - id: RQ0_OD.OD-F_YOLOv11n_LVVO_ft
+    task: RQ0_OD
+    display_name: "YOLO11n fine-tuned on LVVO (4 classes, 3 seeds)"
+    model_class: experiments.scripts.detection_runner.YoloAdapter
+    model_kwargs:
+      init: yolo11n.pt
+      train: {imgsz: 640, epochs: 100, patience: 20, batch: 16, fliplr: 0.0}
+      inference_half: true
+    required_features: [image.jpg]
+    family: yolo_ultralytics
+    reference_paper: "https://github.com/ultralytics/ultralytics"
+    tags: [object_detection, realtime, fine_tuned, lvvo]
+
+  - id: RQ0_OD.OD-G_RTDETR_r18_LVVO_ft
+    task: RQ0_OD
+    display_name: "RT-DETR-R18vd fine-tuned on LVVO (4 classes, 3 seeds)"
+    model_class: experiments.scripts.detection_runner.RtDetrHfAdapter
+    model_kwargs:
+      init: PekingU/rtdetr_r18vd
+      train: {max_epochs: 100, early_stopping_patience: 15, batch: 8, lr_head: 1.0e-4, lr_backbone: 1.0e-5, fp16: true}
+      inference_half: false
+    required_features: [image.jpg]
+    family: det_transformer
+    reference_paper: "https://arxiv.org/abs/2304.08069"
+    tags: [object_detection, transformer, fine_tuned, lvvo]
+
   # ==========================================================================
   # RQ0-MOT: Multi-object tracking (4 association families, DanceTrack, benchmark 03b)
   # Library: trackers==2.6.1 (Apache-2.0) + supervision==0.31.2 (MIT), CPU only. Hyper-parameter defaults and the

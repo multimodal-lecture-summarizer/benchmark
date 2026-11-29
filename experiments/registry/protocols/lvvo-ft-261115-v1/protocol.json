@@ -1,0 +1,97 @@
+{
+ "name": "lvvo-ft-261115-v1",
+ "frozen": "2026-11-15",
+ "status": "frozen_before_training",
+ "plan": "plans/261115-1906-lvvo-detector-finetune (top-level workspace plans/)",
+ "question": "How much does fine-tuning a COCO-pretrained real-time detector on LVVO raise mAP@[.50:.95] over the best zero-shot detector, on lecture videos unseen during training?",
+ "claim_label": "model-held-out, reference previously inspected",
+ "claim_limits": [
+  "All 1,000 LVVO 1k references were inspected in EDA before this split; the test is not an unseen-reference final test.",
+  "Generalization target is new videos; test videos may share course or instructor with train.",
+  "Purpose is defense evidence only; no integration into ai_workers."
+ ],
+ "data": {
+  "dataset": "LVVO 1k withCategories (archive SHA-256 f049217c51c45d532f394d7082e69da95397dee106fede1d743ff3dee80bf7cf)",
+  "split_manifest": "experiments/registry/datasets/lvvo-ft-split-261115.json",
+  "split_manifest_sha256": "1d7a0384799295f70b937406ccd799e8d0cbff9db764e854544dfd1e00bacfcd",
+  "split_manifest_hash_rule": "SHA-256 of the UTF-8 text with LF line endings (content unchanged from the first freeze; the earlier value 4be8652e... hashed a CRLF copy)",
+  "split_generator": "experiments/scripts/lvvo_group_split.py (seed 20261115, ratios 60/20/20)",
+  "near_duplicate_source": "near_duplicate_pairs_dhash4.csv persisted by the 03a qualification notebook (313 pairs, 257 cross-group); reused instead of recomputed",
+  "split_counts": {
+   "train": {"images": 617, "components": 36, "Table": 57, "Chart-Graph": 193, "Photographic-image": 122, "Visual-illustration": 581},
+   "val": {"images": 190, "components": 29, "Table": 18, "Chart-Graph": 49, "Photographic-image": 41, "Visual-illustration": 206},
+   "test": {"images": 193, "components": 31, "Table": 18, "Chart-Graph": 51, "Photographic-image": 41, "Visual-illustration": 203}
+  },
+  "class_order": ["Table", "Chart-Graph", "Photographic-image", "Visual-illustration"],
+  "class_imbalance_handling": "none (no oversampling, no class weights); per-class AP reported, Table AP flagged as wide-CI"
+ },
+ "candidates": {
+  "yolo11n_ft": {
+   "init": "yolo11n.pt (Ultralytics, COCO-pretrained)",
+   "library": "ultralytics (version recorded at run time)",
+   "train": {"imgsz": 640, "epochs": 100, "patience": 20, "batch": 16, "fliplr": 0.0, "other_augment": "Ultralytics defaults"}
+  },
+  "rtdetr_r18_ft": {
+   "init": "PekingU/rtdetr_r18vd (HF, COCO-pretrained); new 4-class head, ignore_mismatched_sizes=True",
+   "library": "transformers (version recorded at run time)",
+   "train": {"resize": 640, "max_epochs": 100, "early_stopping_patience": 15, "optimizer": "AdamW", "lr_head": 1e-4, "lr_backbone": 1e-5,
+             "batch": 8, "fp16": true, "augment": "color jitter + scale only, no flip",
+             "weight_decay": 1e-4, "grad_clip_norm": 0.1,
+             "color_jitter": {"brightness": 0.2, "contrast": 0.2, "saturation": 0.2, "hue": 0.02},
+             "scale_augment": "zoom-out with p=0.5: image shrunk by s~U(0.75,1.0) and pasted on a gray (114) canvas of the same size; boxes transformed exactly; no crop",
+             "loop": "plain PyTorch loop (not HF Trainer) to support two learning rates and selection by detection_scoring"}
+  },
+  "yolo_selection_mechanism": "Ultralytics callback on_model_save scores last.pt (EMA) on val with detection_scoring after every epoch and keeps the best as selected.pt; Ultralytics' own patience still decides when training stops",
+  "seeds": [0, 1, 2],
+  "checkpoint_selection": "best val mAP@[.50:.95] computed with experiments/scripts/detection_scoring.py for both models; val only",
+  "test_reporting": "all three seeds per model (mean ± SD); never best seed only"
+ },
+ "zero_shot_baselines": {
+  "models": ["grounding_dino_base", "florence2_base_ovd"],
+  "settings": "identical prompts, taxonomy map and thresholds to run det-03a-261026-v1 (see its full_manifest.json)",
+  "scored_on": "test split only; 03a full-1,000-image numbers reported alongside with their own denominator"
+ },
+ "inference": {"conf": 0.001, "iou_nms": 0.7, "max_det": 100, "imgsz": 640, "batch": 1, "device": "Colab Tesla T4"},
+ "metric": {
+  "primary": "COCO mAP@[.50:.95] (pycocotools bbox)",
+  "secondary": ["AP50", "per-class AP", "AP_m", "AP_l", "latency median/p95 ms", "peak VRAM MB"],
+  "scorer": "experiments/scripts/detection_scoring.py",
+  "scorer_sha256": "c06d8bccec5fd0b33cb42269fd9a01cf13413640c0980a0177929cb31ad215f5"
+ },
+ "decision_rule": {
+  "method": "paired bootstrap, 10,000 resamples, unit = split component (group)",
+  "difference_counts_if": "95% CI excludes 0 AND |delta mAP| >= 0.02; otherwise indistinguishable",
+  "comparisons": [
+   "yolo11n_ft vs grounding_dino_base",
+   "rtdetr_r18_ft vs grounding_dino_base",
+   "rtdetr_r18_ft vs yolo11n_ft"
+  ],
+  "seed_handling": "each fine-tuned seed compared separately; majority decision across 3 seeds reported"
+ },
+ "budget": {"stop_and_ask_if_smoke_estimate_gpu_hours_over": 9,
+            "smoke_estimate_worst_case_gpu_hours": 13.24,
+            "over_budget_approved": "user, 2026-11-16, after the T4 smoke (yolo11n 38.2 s/epoch, rtdetr_r18 120.7 s/epoch incl. per-epoch val and Drive writes)",
+            "session_split": "training may run over several Colab sessions; each epoch is checkpointed on Drive and a session stops after the epoch crossing its time limit"},
+ "test_access": "the LVVO archive (all 1,000 images) is extracted in the training runtime, but training and selection code only read train/val items; the notebook asserts no test ID is in train/val or the YOLO export. Test is scored exactly once after training is frozen",
+ "amendments": [
+  {"date": "2026-11-15", "before_training": true,
+   "change": "Added implementation details needed to run (RT-DETR weight decay, grad clip, augmentation parameters, training loop, YOLO selection mechanism), corrected test_access wording to what is enforceable, and rebound the split hash to its LF form. No candidate, metric, split or decision rule changed."},
+  {"date": "2026-11-16", "before_training": true,
+   "change": "Smoke on Colab T4 estimated 13.24 GPU-hours worst case (> 9); user approved running over budget and asked for training split into sessions. Added pause/resume at a session deadline (YOLO: resume from last.pt; RT-DETR: atomic state.pt each epoch). Smoke val mAP after 3 epochs (yolo 0.273, rtdetr 0.358) is a pipeline check only and selects nothing. No candidate, hyperparameter, metric, split or decision rule changed."},
+  {"date": "2026-11-16", "before_training": false,
+   "change": "Bug fix in the RT-DETR resume path, found on the first Colab resume (rtdetr seed 1 after epoch 23): state.pt was loaded with map_location=cuda, so the saved CPU RNG state became a CUDA tensor and torch.set_rng_state raised TypeError before any training step. state.pt is now loaded on CPU; load_state_dict still moves model and optimizer tensors to the GPU. Training math, data order and selection are unchanged. Completed jobs (yolo seeds 0-1, rtdetr seed 0) never went through the resume path; rtdetr seed 1 continues from its saved epoch-23 state with the fixed loader.",
+   "source_rebinds": [
+    {"file": "experiments/scripts/rtdetr_hf_finetune.py",
+     "from": "a9dd77065cf9de03c6b817e6a1f8922cab1ef5a0adea5685c52ce35b1022207d",
+     "to": "14edc649b4b77ad94c339ef9c1d16a442f87a6f0a453f8928733e3ebec8a54a0"}
+   ]},
+  {"date": "2026-11-17", "before_training": false,
+   "change": "Colab session 2 was assigned no GPU; rtdetr seed 1 resumed on CPU and trained epochs 24-26 in fp32 (AMP is disabled off-GPU), against the registered fp16-on-T4 setting, and its selected checkpoint moved to epoch 26. User decision: discard that job and retrain rtdetr seed 1 from scratch on GPU with the unchanged config; the aborted run folder is kept under aborted/ as evidence and is never scored. The notebook now refuses MODE='full' without a GPU (notebook cell only; no trainer source changed). Other jobs are unaffected."},
+  {"date": "2026-11-17", "before_test": true,
+   "change": "Test-evaluation details fixed after training finished and before any test prediction (notebook 03a-ft-lvvo-test-colab, module lvvo_test_eval.py): (1) zero-shot baselines reuse the 03a predictions on all 1,000 LVVO images (SHA-256 checked against the 03a full_manifest), restricted to the 193 test images, so prompts, thresholds and outputs are identical to 03a; the GT is checked to be the 03a GT; (2) the six checkpoints are those recorded in train_manifest.json and are hash-checked; inference precision matches the val selection path (YOLO fp16, RT-DETR fp32); (3) a lock file pinning checkpoint hashes and test image ids is written before the first test prediction, a resumed session only completes those predictions, and source code is frozen once the lock exists; (4) bootstrap: 10,000 resamples of the 31 test split components, seed 20261115, threshold 0.02 (from the LVVO registry); per seed, rtdetr seed s is paired with yolo seed s; the majority across 3 seeds needs at least 2 equal verdicts, otherwise 'mixed'; Florence OVD is reported but not ranked (score-less); (5) VRAM is reported above the allocation level measured before each model is loaded. No candidate, checkpoint, metric, split or decision rule changed."},
+  {"date": "2026-11-17", "before_test": true,
+   "change": "The 03a run folder (det-03a-261026-v1, with its raw predictions) is no longer on Drive, so point (1) of the previous amendment cannot be applied. Fallback, decided before any test prediction: GroundingDINO-base and Florence-2 OVD are rerun on the 193 test images with the 03a candidate definitions, adapters (detection_runner.py), prompts (LVVO registry, zero_shot_open_vocab), thresholds and the vendored Florence-2 code (byte-identical to 03a; weights hash-checked against the product checkout). If the 03a predictions are found again with matching hashes they are reused instead. The source used for each baseline is pinned in the test lock and recorded in the manifest. Rerun outputs may differ slightly from 03a because GPU inference is not bit-deterministic. The three registered comparisons are kept."},
+  {"date": "2026-11-17", "after_test": true,
+   "change": "Reporting notes only, written after the single test run (det-03a-ft-261115-v1, lock created 2026-11-17T09:44:10Z); no prediction, checkpoint or decision was changed. (1) Colab assigned an NVIDIA L4, not the registered T4: accuracy uses the same weights and precision, but latency and VRAM were measured on L4 and are not comparable with the 03a T4 latencies; they are reported with that label. (2) The 193 test images contain 312 large boxes and 1 medium box (COCO area ranges), so AP_m is undefined in practice and is not reported; AP_l is. (3) The GroundingDINO rerun scores 0.085 on the test images, in line with 0.087 for 03a on all 1,000 images."}
+ ]
+}

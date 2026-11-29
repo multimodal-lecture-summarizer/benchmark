@@ -374,6 +374,39 @@ executed_evaluation_notebooks:
   frozen_gt_sha256:
     coco: ddaa870f9117c8766a521bfd5ccfff34e590e036ccb51452af519ced9aaf035b
     lvvo: dcfe3a6874a857c9c9af4f03acfed32d17f2f2031c0b6866fa39337378367b37
+- dataset: lvvo-finetune-train
+  path: experiments/notebooks/03a-ft-lvvo-finetune-colab.ipynb
+  status: EXECUTED_FULL_RUN_VAL_SELECTION_ONLY
+  builder: experiments/scripts/build_lvvo_finetune_notebook.py
+  protocol: experiments/registry/protocols/lvvo-ft-261115-v1/protocol.json
+  split_manifest: experiments/registry/datasets/lvvo-ft-split-261115.json
+  run_id: lvvo-ft-261115-v1
+  notebook_sha256: 145901038bc3d0983001188653b1f364c45a532b65c3f47f12a92c2eee3928ab
+  executed_final_session: experiments/notebooks/results/03a-ft-lvvo-finetune-colab-final-session-executed.ipynb
+  executed_final_session_sha256: da53d33d3da177bc8679d29210f2a3c5dc57824960fbe27a75e7cabee4524a36
+  sessions: 4 Colab sessions on Tesla T4 plus one aborted CPU-only session (rtdetr seed 1 retrained, see protocol amendments)
+  device: Tesla_T4
+  smoke_estimate_worst_case_gpu_hours: 13.24
+  jobs: 6 (yolo11n_ft and rtdetr_r18_ft x seeds 0, 1, 2)
+  checkpoints: Drive DetTrack/lvvo-ft-261115-v1 (SHA-256 in train_manifest.json on Drive and in the test manifest)
+  reportable: false
+- dataset: lvvo-finetune-test
+  path: experiments/notebooks/03a-ft-lvvo-test-colab.ipynb
+  status: EXECUTED_ONCE_REPORTABLE_2026_11_17
+  builder: experiments/scripts/build_lvvo_test_notebook.py
+  module: experiments/scripts/lvvo_test_eval.py
+  run_id: det-03a-ft-261115-v1
+  notebook_sha256: 1ce617526d4dafe260ffd938d72b9fc4ec5a069d6c8f5b46d0fdb6fcee7777dc
+  executed: experiments/notebooks/results/03a-ft-lvvo-test-colab-executed.ipynb
+  executed_sha256: 5c62d6a05bcf63e273216d77dbf50f9960c3ce2b6804d957a6eb746f9bfc3a5f
+  bundle_sha256: b708bfe1388e994a36cc66e70fb8ed9945c21d1b3483d4047983d93e54477304
+  result_manifest: experiments/registry/results/det-03a-ft-261115-v1/test_manifest.json
+  test_lock_created_utc: '2026-11-17T09:44:10.671902+00:00'
+  device: NVIDIA_L4
+  device_note: registered device was Tesla T4; accuracy unaffected, latency is an L4 number
+  zero_shot_source: rerun_with_03a_settings (03a raw predictions no longer on Drive)
+  report: ../../plans/reports/detection-finetune-261117-1716-lvvo-held-out-results-report.md
+  reportable: true
 - dataset: tib
   path: experiments/notebooks/rq2-tib-120-evaluation-colab.ipynb
   execution_decision: experiments/registry/datasets/tib-rq2-rq4-120-decision-261010.json

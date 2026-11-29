@@ -1,0 +1,120 @@
+{
+ "yolo11n_ft_s0": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 48.7,
+  "load_s": 17.6,
+  "vram_above_baseline_mb": 48.7,
+  "gpu": "NVIDIA L4",
+  "half": true,
+  "sha256": "29994e916ebeaa9191f0d51e0e5cd7ca78381a99cfd385b044bdf11809e4d19f"
+ },
+ "yolo11n_ft_s1": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 48.7,
+  "load_s": 6.7,
+  "vram_above_baseline_mb": 15.1,
+  "gpu": "NVIDIA L4",
+  "half": true,
+  "sha256": "ab927fd10fb3f4396b4baab30aeae6f7488b9cf5057443021691800dfa21d129"
+ },
+ "yolo11n_ft_s2": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 48.7,
+  "load_s": 6.7,
+  "vram_above_baseline_mb": 15.1,
+  "gpu": "NVIDIA L4",
+  "half": true,
+  "sha256": "a0ff80c375d6172ddcca4021d40fe9dcee17ab298e5376ea2a9e742febde94a8"
+ },
+ "rtdetr_r18_ft_s0": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 217.1,
+  "load_s": 19.7,
+  "vram_above_baseline_mb": 183.5,
+  "gpu": "NVIDIA L4",
+  "half": false,
+  "sha256": {
+   "config.json": "42d3e90569ca45daf3530fdb52d4b1232f83cdb69fbdcd976e45c66e4e293597",
+   "model.safetensors": "16986eef0e7a3f51ba3af0c7a9c21772a5be3b0c81ba929679ab8c614acee14e",
+   "preprocessor_config.json": "cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1"
+  }
+ },
+ "rtdetr_r18_ft_s1": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 299.4,
+  "load_s": 11.4,
+  "vram_above_baseline_mb": 185.2,
+  "gpu": "NVIDIA L4",
+  "half": false,
+  "sha256": {
+   "config.json": "42d3e90569ca45daf3530fdb52d4b1232f83cdb69fbdcd976e45c66e4e293597",
+   "model.safetensors": "93b7d748bcb285219649e88a1f2080b6c86e77ad5a522765a66159b49454802e",
+   "preprocessor_config.json": "cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1"
+  }
+ },
+ "rtdetr_r18_ft_s2": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 381.0,
+  "load_s": 11.3,
+  "vram_above_baseline_mb": 184.4,
+  "gpu": "NVIDIA L4",
+  "half": false,
+  "sha256": {
+   "config.json": "42d3e90569ca45daf3530fdb52d4b1232f83cdb69fbdcd976e45c66e4e293597",
+   "model.safetensors": "3eeebe26fb43b99ca808fb1d677b6fde2654116a7946cd22d4fb67b2d78ce507",
+   "preprocessor_config.json": "cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1"
+  }
+ },
+ "grounding_dino_base": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 2608.8,
+  "load_s": 106.6,
+  "vram_above_baseline_mb": 2330.6,
+  "gpu": "NVIDIA L4",
+  "source": "rerun_with_03a_settings",
+  "phrases": [
+   "chart",
+   "graph",
+   "plot",
+   "photo",
+   "photograph",
+   "picture",
+   "table",
+   "data table",
+   "illustration",
+   "drawing",
+   "diagram",
+   "cartoon"
+  ]
+ },
+ "florence2_base_ovd": {
+  "n_items": 193,
+  "n_rows": 193,
+  "n_ok": 193,
+  "peak_vram_mb": 1538.6,
+  "load_s": 179.9,
+  "vram_above_baseline_mb": 1260.4,
+  "gpu": "NVIDIA L4",
+  "source": "rerun_with_03a_settings",
+  "phrases": [
+   "chart",
+   "photo",
+   "table",
+   "illustration"
+  ]
+ }
+}
