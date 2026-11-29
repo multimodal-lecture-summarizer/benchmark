@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "protocol_id": "tib-summ-v2",
+  "protocol_sha256": "6a4f7bdc2d222c29cdc616d124fcad7998693b7f8984d68263f7a0567fa9f72a",
+  "phase": "test",
+  "smoke": false,
+  "systems": [
+    "lead3",
+    "lexrank"
+  ],
+  "gpu": "none (CPU controls)",
+  "python": "3.13.16",
+  "output_file": "test_outputs.jsonl",
+  "output_sha256": "0794e7f1797d25b0e0ca64029293f27c73f691f77741504364cbbcfe2a17dae4",
+  "packages": {
+    "transformers": "5.22.1",
+    "torch": "2.14.1+cu130",
+    "vllm": null
+  },
+  "errors": {},
+  "run_started_utc": "20261129T132440Z",
+  "run_finished_utc": "20261129T132503Z",
+  "attempt_rows": 1600,
+  "distinct_tasks": 1600,
+  "failed_attempts": {},
+  "counts": {
+    "led@384": {
+      "ok": 400,
+      "failed": 0,
+      "no_eos": 1,
+      "repetition": 4,
+      "underfill": 153,
+      "gpu_seconds": 8256.561695015005
+    },
+    "bart@384": {
+      "ok": 400,
+      "failed": 0,
+      "no_eos": 1,
+      "repetition": 49,
+      "underfill": 32,
+      "gpu_seconds": 8179.349806628981
+    },
+    "lead3@None": {
+      "ok": 400,
+      "failed": 0,
+      "no_eos": 0,
+      "repetition": 1,
+      "underfill": 399,
+      "gpu_seconds": 0.0
+    },
+    "lexrank@None": {
+      "ok": 400,
+      "failed": 0,
+      "no_eos": 0,
+      "repetition": 50,
+      "underfill": 0,
+      "gpu_seconds": 0.0
+    }
+  },
+  "models": {},
+  "timing": {},
+  "peak_vram_gib": {}
+}

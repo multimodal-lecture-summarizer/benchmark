@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "protocol_id": "tib-summ-v2",
+  "state": "locked_for_test",
+  "question": "Which text summarizer should the application run on a T4: LED ngram3 or BART, judged by a multi-criteria rule frozen before any test output exists (Qwen2.5-7B-Instruct AWQ was excluded at dev, see excluded_candidates)",
+  "scope_limits": [
+    "Text-only: creator abstracts summarize speech, so the benefit of slide content is not measured.",
+    "TIB records were browsed at corpus level during v1 EDA; the new split guarantees only that no model output exists for test IDs.",
+    "No human raters: faithfulness relies on automatic scorers validated with synthetic controls only.",
+    "Possible pretraining contamination of TIB in candidate models is not measured."
+  ],
+  "candidates": [
+    "led",
+    "bart"
+  ],
+  "controls": [
+    "lead3",
+    "lexrank"
+  ],
+  "incumbent": "led",
+  "primary_endpoint": {
+    "metric": "rougeL_f1",
+    "delivered_word_cap": 240
+  },
+  "secondary_endpoints": [
+    {
+      "metric": "rougeL_f1",
+      "delivered_word_cap": 120
+    },
+    {
+      "metric": "rougeL_f1",
+      "delivered_word_cap": 350
+    },
+    {
+      "metric": "bertscore_f1",
+      "delivered_word_cap": 240
+    }
+  ],
+  "gates": {
+    "g1_reliability_max_rate": {
+      "failed": 0.01,
+      "no_eos": 0.05,
+      "repetition": 0.03,
+      "underfill": 0.1
+    },
+    "underfill_definition": "delivered words < 0.8 x primary delivered_word_cap",
+    "repetition_definition": "some word 4-gram occurs >= 3 times in the delivered text",
+    "g2_scorer_validity": {
+      "scorers": [
+        "minicheck_roberta_large",
+        "alignscore_large"
+      ],
+      "min_auroc": 0.85,
+      "max_false_flag_rate_on_faithful_controls": 0.1,
+      "flag_threshold": 0.5,
+      "if_no_valid_scorer": "keep the incumbent if it passes G1, otherwise inconclusive"
+    },
+    "g3_faithfulness_noninferiority": {
+      "margin_delta_f": 0.05,
+      "reference": "the G1 survivor with the highest mean on each valid scorer",
+      "fail_when": "the lower bound of the paired interval (candidate - reference) is below -delta_f on every valid scorer"
+    },
+    "g4_quality": {
+      "margin_delta_q": 0.01,
+      "win_when": "against every other survivor: mean difference >= delta_q, Holm-adjusted p <= alpha and the unadjusted interval lower bound > 0",
+      "leader": "highest mean over the records every survivor scored (complete cases)"
+    },
+    "tie_break": [
+      "faithfulness: a tie member whose mean exceeds every other tie member by more than delta_f/2 on every valid scorer",
+      "cost: a tie member whose mean GPU-seconds per record is lower than every other tie member's mean divided by cost_margin_ratio (every other member costs more than 1.2x)",
+      "incumbent: keep the incumbent if it is in the tie set",
+      "otherwise inconclusive"
+    ],
+    "cost_margin_ratio": 1.2,
+    "floor": {
+      "control": "lead3",
+      "min_rougeL_advantage": 0.02
+    }
+  },
+  "labels": [
+    "switch:<candidate>",
+    "keep:led",
+    "inconclusive"
+  ],
+  "statistics": {
+    "interval": "stratified paired percentile bootstrap over record IDs (strata = source-length tertiles)",
+    "confidence_level": 0.95,
+    "alpha": 0.05,
+    "resamples": 10000,
+    "seed": 20261121,
+    "multiplicity": "Holm over the G4 contrasts of the leader",
+    "failed_cells": "count in G1; G3/G4, rankings and tie-breaks use complete cases; worst-case (score 0) sensitivity reported in phase 7, never changes the label",
+    "input_contract": "every candidate and the floor control cover the same record set; ok rows carry boolean flags and finite scores for every valid scorer",
+    "descriptive_sensitivity": {
+      "delta_f": [
+        0.03,
+        0.08
+      ],
+      "failed_cells_worst_case": true,
+      "never_changes_label": true
+    }
+  },
+  "sample_size": {
+    "test_n": 400,
+    "dev_n": 120,
+    "basis": "Final523 paired SD: ROUGE-L ~0.058 -> n~320 for delta_q 0.01; MiniCheck ~0.255 -> n~250 for delta_f 0.05 (alpha 0.025 one-sided, power 0.8)",
+    "recompute_on_dev": true
+  },
+  "tuned_on_dev": {
+    "led": {
+      "parameter": "min_new_tokens",
+      "grid": [
+        0,
+        256,
+        384
+      ]
+    },
+    "bart": {
+      "parameter": "min_new_tokens",
+      "grid": [
+        0,
+        256,
+        384
+      ]
+    },
+    "qwen25_7b_awq": {
+      "parameter": "min_tokens",
+      "grid": [
+        256,
+        320,
+        384
+      ]
+    },
+    "selection_criterion": "lowest underfill rate whose repetition rate stays within the G1 limit; ties -> smaller value; ROUGE is not used",
+    "grid_records": 120,
+    "grid_subset": {
+      "rule": "every dev record (tib_summ_v2_generate.grid_subset with n = dev_n)",
+      "seed": 20261121,
+      "ids_sha256": "9f74f9d636528a00f325dd116c5df30c1f4492c3b3b9bba6e58236f98fa8750f"
+    },
+    "then": "the grid already covers every dev record; there is no separate rest phase"
+  },
+  "profiles": {
+    "led": {
+      "checkpoint": "allenai/led-large-16384-arxiv",
+      "revision": "0f8b26971c44af9d4e21edd17ccb5e000f22dac1",
+      "dtype": "float16",
+      "encoder_cap": 4096,
+      "map_reduce_tokens": {
+        "map": 256,
+        "reduce": 256,
+        "final": 768
+      },
+      "decode": {
+        "do_sample": false,
+        "num_beams": 4,
+        "no_repeat_ngram_size": 3
+      },
+      "min_new_tokens": null,
+      "min_new_tokens_scope": "final note only (the call with the final token budget); map and reduce notes unchanged",
+      "runtime": "transformers==4.57.6"
+    },
+    "bart": {
+      "checkpoint": "facebook/bart-large-cnn",
+      "revision": "37f520fa929c961707657b28798b30c003dd100b",
+      "dtype": "float16",
+      "attention": "eager",
+      "encoder_cap": 1024,
+      "map_reduce_tokens": {
+        "map": 256,
+        "reduce": 256,
+        "final": 768
+      },
+      "decode": {
+        "do_sample": false,
+        "num_beams": 4,
+        "inherits_checkpoint_generation_config": true
+      },
+      "inherited_note": "no_repeat_ngram_size, length_penalty, early_stopping and min_length come from the checkpoint generation_config at this revision; the run receipt records them",
+      "min_new_tokens": null,
+      "min_new_tokens_scope": "final note only (the call with the final token budget); map and reduce notes unchanged",
+      "runtime": "transformers==4.57.6"
+    },
+    "qwen25_7b_awq": {
+      "checkpoint": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "revision": "b25037543e9394b818fdfca67ab2a00ecc7dd641",
+      "engine": "vllm==0.11.0 with transformers==4.57.1",
+      "quantization": "awq",
+      "dtype": "float16",
+      "max_model_len": 32768,
+      "decode": {
+        "temperature": 0,
+        "top_p": 1,
+        "repetition_penalty": 1,
+        "max_new_tokens": 600,
+        "seed": 20261121
+      },
+      "chunking": "none (one prompt per record); a prompt that does not fit is a final prompt_too_long failure",
+      "prompt_system": "You write abstracts of conference talks.",
+      "prompt_user_template": "Below is the transcript of a talk. Write the abstract of this talk as one paragraph of about {target_words} words in English. State the topic, the main points and the conclusions. Use only information that is in the transcript. Output only the abstract.\n\nTranscript:\n{source}",
+      "prompt_sha256": "81b1c3896c454dd31d7f0d7c20c01c2c132b9042ce17f23b0ee3f88eb9f8bf1b",
+      "prompt_target_words": 320,
+      "min_tokens": null
+    }
+  },
+  "split": {
+    "source": "tib-text-model-benchmark-v1/qualification-261019-1703 qualified train pool",
+    "test_ids_sha256": "37d508161fb0de80c121aa5346bde5e6738c3906ce36eb57cca52baf940d89b7",
+    "dev_ids_sha256": "9f74f9d636528a00f325dd116c5df30c1f4492c3b3b9bba6e58236f98fa8750f"
+  },
+  "delivery": {
+    "module": "summary_delivery.py",
+    "sha256": "ac8dd4dd279493968253bd94dd8fd72dd0acd7332688012bed338b3f7249ca03",
+    "hash": "sha256 of the file with CRLF normalized to LF",
+    "copies": [
+      "benchmark/experiments/scripts/summary_delivery.py",
+      "multimodal-lecture-summarizer/ai_workers/modules/summarization/summary_delivery.py"
+    ]
+  },
+  "valid_scorers": [
+    "minicheck_roberta_large",
+    "alignscore_large"
+  ],
+  "amendments": [
+    {
+      "what": "split re-sealed",
+      "reason": "exclusion scan widened before any test output: notebook ('train', N) and DOI forms, OCR-ablation dry-run video, dataset-shortlist records; 9 previously chosen records were exposed",
+      "previous_test_ids_sha256": "8e8713946fb363ae127ef1049abf9a83075f627759294ef08d1cfa717ad4906f",
+      "new_test_ids_sha256": "37d508161fb0de80c121aa5346bde5e6738c3906ce36eb57cca52baf940d89b7"
+    },
+    {
+      "what": "dev profiles declared",
+      "reason": "bart and qwen profiles were null; filled from the v1 benchmark (bart-control: bart-large-cnn rev 37f520fa, 4 beams, eager fp16; applm: Qwen2.5-7B-Instruct-AWQ rev b2503754, greedy, vllm 0.11.0) before any v2 output exists. The Qwen prompt is the v1 prompt with the word target as a parameter."
+    },
+    {
+      "what": "length grid run on a 40-record dev subset",
+      "reason": "user decision 2026-11-24: grid cost (~11 GPU h on 120 records) would push total GPU time past the 32 h ceiling; the plan's declared fallback is a 40-record grid. Selection still uses flags only."
+    },
+    {
+      "what": "LED and BART runtime pinned to transformers==4.57.6",
+      "reason": "the first smoke ran on Colab default transformers 5.22.1 and every LED and BART task failed (no output was produced); 4.57.6 is the version of the application and the v1 benchmark"
+    },
+    {
+      "what": "claim scoring runs in fp16",
+      "reason": "fp32 scoring of the test run was projected well past the GPU budget; fp16 passed the pre-declared equivalence limits before any candidate output was scored"
+    },
+    {
+      "what": "Qwen prompt_target_words grid changed from [200, 260, 320] to [320, 450, 600]",
+      "reason": "user decision 2026-11-26 from the dev smoke (5 records, target 320): Qwen wrote 130, 142, 152, 151 and 203 words (raw equals delivered, nothing was cut), so 4 of 5 were under the 192-word underfill limit and the lower grid values could not reach it. Prompt wording, selection rule and number of grid values are unchanged; dev data only, before any test output."
+    },
+    {
+      "what": "Qwen tuned parameter changed from prompt_target_words to vLLM min_tokens, grid [256, 320, 384]; prompt target fixed at 320 words",
+      "reason": "user decision 2026-11-26 from the dev smoke (5 records): asking for 320, 450 and 600 words gave mean 156, 172 and 172 words and 4 of 5 under the underfill limit each time, with no token-budget hit and nothing cut, so the number in the prompt does not control length. min_tokens is the same kind of knob as min_new_tokens for led and bart. Prompt wording, selection rule and number of grid values are unchanged; dev data only, before any grid or test output of Qwen."
+    },
+    {
+      "what": "Qwen2.5-7B-Instruct AWQ removed from the candidates",
+      "reason": "user decision 2026-11-28; see excluded_candidates. Reverses the candidate list chosen on 2026-11-21. Rule, gates, margins and test size are unchanged; G4 now has one contrast."
+    },
+    {
+      "what": "length grid run on all 120 dev records instead of a 40-record subset",
+      "reason": "user decision 2026-11-28: with Qwen excluded the GPU budget no longer forces the 40-record fallback, and 120 records resolve the repetition limit three times finer. Decided before any LED or BART grid result was reported (only 5-record smoke runs had been seen)."
+    },
+    {
+      "what": "BART test parameter set to min_new_tokens 384 instead of the 0 chosen by the declared criterion",
+      "reason": "user decision 2026-11-28. No BART value met both limits, and the criterion then keeps only the value inside the repetition limit: 0, whose summaries have a median of 49 words, which would make the test comparison uninformative. By the dev flags BART fails G1 at 0 and at 384, so the expected label is unchanged. Made after seeing dev reliability flags, before any ROUGE or faithfulness result was seen and before any test output."
+    }
+  ],
+  "scorer_controls": {
+    "source": "dev records only (split.json dev_ids)",
+    "generator": "experiments/scripts/tib_summ_v2_controls.py",
+    "generator_sha256": "f6dbafee087c42ef88ff6bc3241544da1cf0e58612a0e5b93b4376710b227aac",
+    "seed": 20261121,
+    "faithful_kinds": [
+      "verbatim",
+      "normalized"
+    ],
+    "unfaithful_kinds": [
+      "name_swap",
+      "number_swap",
+      "negation",
+      "cross_record"
+    ],
+    "per_kind_target": 300,
+    "counts": {
+      "verbatim": 300,
+      "normalized": 300,
+      "name_swap": 300,
+      "number_swap": 300,
+      "negation": 300,
+      "cross_record": 300
+    },
+    "claim_words": [
+      8,
+      50
+    ],
+    "max_per_record_per_kind": 4,
+    "controls_sha256": "81a90830292bafddb570333da3560396fea0394691b13e626b3f172a46973c54",
+    "scoring_input": "each scorer receives the full dev source and one claim sentence; each package splits long sources itself (MiniCheck and AlignScore); the same call is used for candidate summaries sentence by sentence, for every candidate",
+    "descriptive_agreement_min_rho": 0.3,
+    "limits": "extractive-style controls; they do not show how a scorer treats abstractive paraphrase",
+    "gate_sha256": "00a9116b78f21d385f6f9fd55ff8d2ba4099c586ec085cad06ec5ae29fa4db78"
+  },
+  "scoring_precision": "fp16",
+  "scoring_precision_check": {
+    "method": "torch.autocast fp16 around the unchanged scorer calls; 300 controls (50 per kind, chosen by hashed id) rescored on a T4 and compared with the phase 4 fp32 scores",
+    "limits_declared_before_run": {
+      "max_flag_disagreement": 0.01,
+      "max_mean_abs_diff": 0.01
+    },
+    "result": {
+      "minicheck_roberta_large": {
+        "n": 300,
+        "mean_abs_diff": 0.0001,
+        "max_abs_diff": 0.0012,
+        "flag_disagreement": 0.0,
+        "seconds_per_claim": 0.46,
+        "fp32_seconds_per_claim": 1.49
+      },
+      "alignscore_large": {
+        "n": 300,
+        "mean_abs_diff": 0.0001,
+        "max_abs_diff": 0.0014,
+        "flag_disagreement": 0.0,
+        "seconds_per_claim": 0.59,
+        "fp32_seconds_per_claim": 1.94
+      }
+    },
+    "executed_notebook_sha256": "06ba4d2a75024af50b37754029d358aaa09dfd97ced757300f01cf97cffa9126",
+    "g2_validity": "established on all 1800 controls in fp32 (phase 4); fp16 equivalence shown on the 300-control sample"
+  },
+  "excluded_candidates": {
+    "qwen25_7b_awq": {
+      "stage": "excluded at dev, before the length grid and before any test output",
+      "decided": "2026-11-28, user decision",
+      "reason": "with this prompt and configuration no declared length control met the reliability limits on the dev smoke",
+      "evidence_5_dev_records": {
+        "prompt_target_words 320 / 450 / 600": "mean words 156 / 172 / 172; underfill 4 of 5 each; no token-budget hit",
+        "min_tokens 256 / 320 / 384 (prompt target 320)": "underfill 0 of 5; token budget (600) hit in 4 of 5 each (no_eos limit 0.05); repetition flag 0; 210-219 GPU-s per record"
+      },
+      "scope": "applies to this prompt, checkpoint and runtime only; it is not a claim about Qwen or LLM summarizers in general",
+      "not_measured": "faithfulness and ROUGE of Qwen outputs were not scored"
+    }
+  },
+  "selected_parameters": {
+    "led": 384,
+    "bart": 384
+  },
+  "dev_results": {
+    "grid_records": 120,
+    "dev_outputs_sha256": "c2870e013e62a445cb132df9849376a6724d8a31a6b59168dbe8365943e19be8",
+    "g1_on_dev": "no grid value of either candidate met all G1 limits: led@384 underfill 47/120; bart@384 underfill 14/120 and repetition 16/120; bart@0 underfill 120/120",
+    "selection_by_declared_criterion": {
+      "led": 384,
+      "bart": 0
+    },
+    "sample_size_recheck": {
+      "rougeL": {
+        "paired_sd": 0.0435,
+        "required_n": 149,
+        "planned_n": 400,
+        "sufficient": true
+      },
+      "faithfulness": {
+        "paired_sd": 0.2851,
+        "which": "largest over the two valid scorers (minicheck 0.2851, alignscore 0.2598), led vs bart at 384",
+        "required_n": 256,
+        "planned_n": 400,
+        "sufficient": true
+      }
+    },
+    "dev_claim_scores_sha256": "9d730f446d3374e1acf486bd95e006d3c62693fcf03cbefa963cc9cf8820a020",
+    "dev_claims_sha256": "4ac38bc77611f74d63229f53a7035f40dcf19db5d5a0dea5011c8b2e5f28b4eb"
+  },
+  "locked": {
+    "date": "2026-11-28",
+    "statement": "final protocol: written before any test output; no change after the first test generation"
+  }
+}

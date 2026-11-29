@@ -1,0 +1,62 @@
+{
+  "protocol_id": "tib-summ-v2",
+  "protocol_sha256_lf": "6a4f7bdc2d222c29cdc616d124fcad7998693b7f8984d68263f7a0567fa9f72a",
+  "generation": {
+    "led_bart": {
+      "gpu": "Tesla T4, 15360 MiB",
+      "started_utc": "20261129T060720Z",
+      "finished_utc": "20261129T104341Z",
+      "timing_seconds": {
+        "led": 8258.293091594,
+        "bart": 8180.253211277999
+      },
+      "gpu_hours": 4.57,
+      "packages": {
+        "transformers": "4.57.6",
+        "torch": "2.14.1+cu130",
+        "vllm": null
+      }
+    },
+    "controls": {
+      "started_utc": "20261129T132440Z",
+      "finished_utc": "20261129T132503Z",
+      "device": "cpu"
+    },
+    "relaunches": "the LED/BART notebook was run a second time (receipt ..122610Z): 0 rows written",
+    "cells": 1600,
+    "ok": 1600,
+    "failed": 0,
+    "failed_attempts": {},
+    "infrastructure_reruns": 0,
+    "led_bart_rows_unchanged": "both GPU receipts' output hashes equal the hash of the first 800 lines of the final file",
+    "test_outputs_sha256": "0794e7f1797d25b0e0ca64029293f27c73f691f77741504364cbbcfe2a17dae4",
+    "test_outputs_location": "research-data/tib-summ-v2/test_outputs.jsonl (private: holds TIB-derived text)"
+  },
+  "scoring": {
+    "claims": 9705,
+    "claim_summaries": 1200,
+    "claims_sha256": "9497a65a67a47e92577a93596113fa2412d998b6869d4eff34c7c481307f2fa7",
+    "claim_scores_sha256": "20ad8f1cc66cb8f0c240201a6e23ca5651be49b06e65a962ee56f00076c6534b",
+    "precision": "fp16",
+    "gpu_hours": 2.06,
+    "receipt_sha256": "e075127416b451f20a9954f53e7b28f0efef231e38528f147b425884b95eea75"
+  },
+  "receipt_sha256": {
+    "generate_receipt_test_lead3-lexrank_20261129T132440Z.json": "7f45dd899b66e19634d1cccd982b610e1fef1faef848b4a1310ebfdaac2b5d60",
+    "generate_receipt_test_led-bart_20261129T060720Z.json": "116474c79443bcd198424d204dc7b09d98190a8b2b89523128138ed0f6dea00d",
+    "generate_receipt_test_led-bart_20261129T122610Z.json": "2684d0442298a53db9b5c080e73187da01e1319d18d8a514f5d041954465d968"
+  },
+  "text_viewed": "none: only counts, flags, hashes and times were printed",
+  "analysis_written_before_scores": {
+    "recorded_local_time": "2026-11-29T20:33:59",
+    "statement": "no test claim score or test score row existed on this machine when these hashes were recorded",
+    "tib_summ_v2_analysis_sha256_lf": "819c61a3a5368105e9c77f656423c447f1afff57142618d060b2bffbf6f0e440",
+    "tib_summ_v2_rule_sha256_lf": "98646e7cf90003908e192f1dbee533f0f2c82fb573e21592d7cb82a8e24ccfdf"
+  },
+  "analysis": {
+    "label": "inconclusive",
+    "applied": "once",
+    "analysis_result_sha256": "b5ae380c2f5e030d9c38144b4e386cb8d1edaa18cbc5f72cb6e2b1944f37117b",
+    "test_scores_sha256": "e64f3a40a85114f41da5c1ba92265322e0a8c0e30805a202c1ad0495abfcf7b1"
+  }
+}
