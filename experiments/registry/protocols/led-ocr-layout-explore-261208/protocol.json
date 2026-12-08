@@ -1,0 +1,31 @@
+{
+  "protocol_id": "led-ocr-layout-explore-261208",
+  "format": "led-ocr-layout-explore-v1",
+  "exploratory": true,
+  "decided_on": "2026-12-08",
+  "decision_source": "user, 2026-12-08: exploratory run, no freeze; three arms; L minus D is the primary contrast; same 40 videos as led-ocr-ablation-261110-v1",
+  "question": "Does grouping slide OCR by detected slide element (LED_OCR_LAYOUT) change the LED summary beyond flat OCR?",
+  "cohort": "cohort.json is a byte copy of led-ocr-ablation-261110-v1/cohort.json (40 videos plus smoke videos)",
+  "arms": {
+    "A": {"LED_INCLUDE_OCR": false, "LED_OCR_LAYOUT": false, "input": "transcript"},
+    "D": {"LED_INCLUDE_OCR": true, "LED_OCR_LAYOUT": false, "input": "transcript with flat 'Slide: ...' blocks"},
+    "L": {"LED_INCLUDE_OCR": true, "LED_OCR_LAYOUT": true, "input": "transcript with 'Slide: ...' blocks, element text grouped as 'Table: ...', 'Chart: ...'"}
+  },
+  "extraction": {
+    "same_as": "led-ocr-ablation-261110-v1 (slide segmenter, Qwen3-ASR, no Florence, no object tracking)",
+    "added": "SLIDE_ELEMENT_DETECTOR_WEIGHTS set (YOLO11n LVVO fine-tune); app commit with ocr_blocks on keyframes",
+    "app_commit": "pinned in the notebook, logged by every run; not frozen here"
+  },
+  "analysis": {
+    "label_kind": "exploratory_post_hoc",
+    "primary": "L_minus_D on rougeL_f1_at_350",
+    "guard": "minicheck_evidence_full (best support over transcript and slide text)",
+    "thresholds": "v1 values reused: primary margin 0.01, guard margin 0.03, at least 32 comparable pairs, stratified percentile bootstrap 10000 resamples",
+    "also_reported": ["L_minus_A", "D_minus_A", "L_minus_D on videos where layout changed the LED input"]
+  },
+  "limitations": [
+    "exploratory: thresholds were not frozen before outputs, so the label is not confirmatory",
+    "TIB abstracts mostly summarize speech; ROUGE-L gives slide content little credit (see led-ocr-ablation-261110-v1)",
+    "videos where no element holds text give identical D and L inputs, which pulls L minus D toward zero"
+  ]
+}

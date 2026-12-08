@@ -222,8 +222,14 @@ def assert_pinned_settings(settings) -> None:
 
 
 def assert_app_commit(app_root: Path, protocol_dir: Path) -> None:
-    expected = json.loads((protocol_dir / "protocol.json").read_text(encoding="utf-8"))["app"]["commit"]
+    """Stop unless the app checkout is the frozen commit. An exploratory protocol (`exploratory: true`, no
+    frozen commit) only logs the commit it runs on; the notebook pins it and the log keeps it."""
+    protocol = json.loads((protocol_dir / "protocol.json").read_text(encoding="utf-8"))
     actual = subprocess.run(["git", "-C", str(app_root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    if protocol.get("exploratory"):
+        log(f"exploratory protocol {protocol.get('protocol_id')}: no frozen commit, app checkout is {actual}")
+        return
+    expected = protocol["app"]["commit"]
     if actual != expected:
         raise SystemExit(f"app checkout {actual} is not the frozen commit {expected}")
 
@@ -266,6 +272,24 @@ def describe_inputs(checkpoint: dict, merge) -> dict:
         "utterances": len(utterances), "merge_transcript_words": stats["transcript_words"],
         "merge_ocr_words": stats["ocr_words"], "merge_slides_used": stats["slides_used"],
         "asr_model": audio.get("asr_model"), "language": audio.get("language"),
+        **layout_counts(keyframes),
+    }
+
+
+def layout_counts(keyframes: list[dict]) -> dict:
+    """What the layout arm can use: OCR boxes on the keyframes and the slide elements that own some of them.
+
+    `slide_element_stage_ran` counts keyframes whose detected_objects carry a `slide_elements` list (empty when
+    nothing was found); zero means the detector never ran, so the layout arm would equal the flat-OCR arm.
+    """
+    elements = [((k.get("detected_objects") or {}) if isinstance(k.get("detected_objects"), dict) else {}).get("slide_elements")
+                for k in keyframes]
+    found = [e for group in elements if isinstance(group, list) for e in group if isinstance(e, dict)]
+    return {
+        "keyframes_with_ocr_blocks": sum(1 for k in keyframes if k.get("ocr_blocks")),
+        "slide_element_stage_ran": sum(1 for group in elements if isinstance(group, list)),
+        "slide_elements": len(found),
+        "slide_elements_with_text": sum(1 for e in found if (e.get("text") or "").strip()),
     }
 
 
